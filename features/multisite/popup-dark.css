@@ -1,0 +1,46 @@
+/* AI Chat Toolkit: dark theme for ChatVault's popup, which only shipped a light
+   one. Active when shared/theme.js sets <html data-theme="dark">. Overrides only
+   colours; layout is untouched. */
+:root[data-theme="dark"] body { color: #ecebe6; background: #1f1f1d; }
+:root[data-theme="dark"] .header { border-bottom-color: #34332f; }
+:root[data-theme="dark"] .header .subtitle,
+:root[data-theme="dark"] .project-info .count,
+:root[data-theme="dark"] .chat-list-hint,
+:root[data-theme="dark"] .footer .privacy { color: #85837b; }
+:root[data-theme="dark"] .header-gear { background: #2a2a27; border-color: #3d3c37; color: #d4d2ca; }
+:root[data-theme="dark"] .header-gear:hover { background: #34332f; border-color: #55534c; }
+:root[data-theme="dark"] .settings-panel { border-top-color: #34332f; color: #c9c7bf; }
+:root[data-theme="dark"] .settings-panel label.settings-label { color: #e2e0d8; }
+:root[data-theme="dark"] .settings-panel .settings-hint { color: #9b998f; }
+:root[data-theme="dark"] .settings-panel input[type="text"] { background: #161615; color: #ecebe6; border-color: #3d3c37; }
+:root[data-theme="dark"] .export-section-banner { background: #262624; border-color: #3d3c37; }
+:root[data-theme="dark"] .export-section-banner .export-section-banner-text { color: #e2e0d8; }
+:root[data-theme="dark"] .status.info { background: #1d2440; color: #a9b8f5; }
+:root[data-theme="dark"] .status.success { background: #16301f; color: #7fd69a; }
+:root[data-theme="dark"] .status.error { background: #3a1a17; color: #f39a8d; }
+:root[data-theme="dark"] .status.warning { background: #352a12; color: #e8b45c; }
+:root[data-theme="dark"] .format-btn { background: #2a2a27; border-color: #3d3c37; color: #c9c7bf; }
+:root[data-theme="dark"] .format-btn:hover { border-color: #6d6b63; color: #ecebe6; }
+:root[data-theme="dark"] .format-btn.active { background: #8b8bf0; border-color: #8b8bf0; color: #14142b; }
+:root[data-theme="dark"] .divider { background: #34332f; }
+:root[data-theme="dark"] .section-title { color: #9b998f; }
+:root[data-theme="dark"] .project-info { background: #262624; color: #c9c7bf; }
+:root[data-theme="dark"] .project-info .name { color: #ecebe6; }
+:root[data-theme="dark"] .chat-list-actions .btn-link { color: #a0a0f5; }
+:root[data-theme="dark"] .chat-list { border-color: #34332f; }
+:root[data-theme="dark"] .chat-list-item { color: #e2e0d8; }
+:root[data-theme="dark"] .chat-list-item:hover { background: #2a2a27; }
+:root[data-theme="dark"] .btn-primary { background: #8b8bf0; color: #14142b; }
+:root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #a0a0f5; }
+:root[data-theme="dark"] .btn-primary:active:not(:disabled) { background: #7676e0; }
+:root[data-theme="dark"] .btn-secondary { background: #2a2a27; color: #ecebe6; border-color: #3d3c37; }
+:root[data-theme="dark"] .btn-secondary:hover:not(:disabled) { background: #34332f; }
+:root[data-theme="dark"] .btn-secondary:active:not(:disabled) { background: #3d3c37; }
+:root[data-theme="dark"] .results { background: #262624; }
+:root[data-theme="dark"] .results .stat-label { color: #9b998f; }
+:root[data-theme="dark"] .results .warnings { border-top-color: #34332f; color: #e8b45c; }
+:root[data-theme="dark"] .footer { border-top-color: #34332f; }
+:root[data-theme="dark"] .info-icon { background: #3d3c37; color: #c9c7bf; }
+:root[data-theme="dark"] .chat-list-hint { background: #262624; }
+:root[data-theme="dark"] .spinner { border-color: rgba(20,20,43,.3); border-top-color: #14142b; }
+:root[data-theme="dark"] input[type="checkbox"] { accent-color: #8b8bf0; }

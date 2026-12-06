@@ -1,0 +1,42 @@
+/* AI Chat Toolkit design tokens: colours, spacing and type shared by the hub
+   popup and the settings page. Light is the base; dark overrides below. */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0efeb;
+  --border: #e3e1da;
+  --text: #1f1f1d;
+  --text-2: #5f5e58;
+  --text-3: #8d8b83;
+  --accent: #5b5bd6;
+  --accent-hover: #4a4ac4;
+  --accent-soft: rgba(91, 91, 214, 0.12);
+  --accent-ink: #ffffff;
+  --ok: #2f8a4f;
+  --warn: #b7791f;
+  --danger: #c0392b;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.06);
+  --font: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #161615;
+  --surface: #1f1f1d;
+  --surface-2: #2a2a27;
+  --border: #34332f;
+  --text: #ecebe6;
+  --text-2: #b3b1a9;
+  --text-3: #85837b;
+  --accent: #8b8bf0;
+  --accent-hover: #a0a0f5;
+  --accent-soft: rgba(139, 139, 240, 0.16);
+  --accent-ink: #14142b;
+  --ok: #5cc27f;
+  --warn: #e0a84a;
+  --danger: #ef7b6c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}

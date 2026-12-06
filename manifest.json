@@ -1,0 +1,154 @@
+{
+  "manifest_version": 3,
+  "name": "AI Chat Toolkit",
+  "short_name": "AI Toolkit",
+  "version": "0.2.1",
+  "description": "Branch tree, token and usage counter, and full exporter for Claude, plus chat export for ChatGPT, Gemini, Grok and Perplexity.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "downloads",
+    "offscreen",
+    "notifications",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*",
+    "https://*.oaiusercontent.com/*",
+    "https://gemini.google.com/*",
+    "https://x.com/i/grok*",
+    "https://grok.com/*",
+    "https://perplexity.ai/*",
+    "https://www.perplexity.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "AI Chat Toolkit",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+B"
+      },
+      "description": "Show or hide the Claude branch tree panel"
+    },
+    "export-current": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Export the chat open in this tab"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "features/tree/src/page-hook.js",
+        "features/counter/src/injected/bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "features/tree/src/settings.js",
+        "features/tree/src/tree.js",
+        "features/tree/src/storage.js",
+        "features/tree/src/api.js",
+        "features/tree/src/dom.js",
+        "features/tree/src/styles.js",
+        "features/tree/src/panel.js",
+        "features/tree/src/vault.js",
+        "features/tree/src/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "css": [
+        "features/counter/src/styles.css"
+      ],
+      "js": [
+        "features/counter/src/content/constants.js",
+        "features/counter/src/content/store.js",
+        "features/counter/src/content/bridge-client.js",
+        "features/counter/src/vendor/o200k_base.js",
+        "features/counter/src/content/tokens.js",
+        "features/counter/src/content/ui.js",
+        "features/counter/src/content/main.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "css": [
+        "features/export/content.css"
+      ],
+      "js": [
+        "features/export/jszip.min.js",
+        "features/export/utils.js",
+        "features/export/content.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://x.com/i/grok*",
+        "https://grok.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*"
+      ],
+      "js": [
+        "features/multisite/filename-builder.js",
+        "features/multisite/attachment-url-allowlist.js",
+        "features/multisite/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "features/counter/src/injected/bridge.js"
+      ],
+      "matches": [
+        "https://claude.ai/*"
+      ]
+    }
+  ]
+}

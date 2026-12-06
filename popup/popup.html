@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Chat Toolkit</title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="/shared/theme.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="/icons/icon32.png" width="24" height="24" alt="">
+    <div class="name">AI Chat Toolkit</div>
+    <button class="icon-btn" id="theme" title="Theme"></button>
+    <button class="icon-btn" id="settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </header>
+
+  <!-- Which AI are you working with? Auto-picked from the current tab. -->
+  <nav class="picker" id="picker" aria-label="Choose an AI"></nav>
+
+  <main id="view"></main>
+
+  <!-- Advanced ChatVault panel (attachments, project export, file names) -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <button class="icon-btn" id="drawerClose" title="Back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="drawer-title">Advanced export</div>
+    </div>
+    <iframe id="drawerFrame" title="Advanced export"></iframe>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="bottom">
+    <span class="kbd-hint"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> exports this chat</span>
+    <span class="grow"></span>
+    <span class="ver" id="ver"></span>
+  </footer>
+
+  <script src="/features/export/utils.js"></script>
+  <script src="/shared/export-opts.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

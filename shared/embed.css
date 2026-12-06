@@ -1,0 +1,14 @@
+/* AI Chat Toolkit: trims an original feature popup when it is shown inside the
+   hub popup or the settings page. shared/theme.js adds html.embedded only when the
+   page is inside an iframe, so opening the page on its own looks unchanged. */
+html.embedded body {
+  width: auto !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden;
+}
+/* Their own title bars repeat what the hub tab already says. */
+html.embedded #popup-header,
+html.embedded .cc-popup-header {
+  display: none !important;
+}

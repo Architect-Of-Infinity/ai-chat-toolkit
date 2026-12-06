@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.2.1 (6 Dec 2026)
+- Usage tracking: updated Claude Counter to 0.5.9 (`features/counter/src/injected/bridge.js`). claude.ai now sends the StreamTimeline reply as text SSE with base64-encoded protobuf frames; the counter decodes them again.
+
+## 0.2.0 (5 Dec 2026)
+- New popup: pick the AI at the top (auto-picked from the current tab); one clean screen per AI
+  instead of the four old popups stacked in tabs.
+- Claude screen: usage bars with reset times, export this chat (format picker), copy as Markdown,
+  open branch tree, saved files for this chat, find a chat by title or project, download all
+  chats or one project, export options in one fold-out.
+- Other AIs screen: format toggles (Markdown, JSON, SDOC, one ZIP), download, copy as Markdown;
+  attachments and project export in an "advanced" panel.
+- New shortcut Alt+Shift+E: export the chat open in the current tab (any supported AI).
+- Library page accepts ?project= and ?download= links from the popup.
+- Note: tools/assemble.js reproduces the 0.1.0 base only; later edits are made in place.
+
+## 0.1.0 (5 Dec 2026)
+First combined build of four extensions:
+- Claude Exporter 1.11.0, Claude Branch Tree 2.2.0, Claude Counter 0.5.8, ChatVault Exporter 0.9.11.
+- One toolbar popup with tabs (Claude export, Usage, Branch tree, Other AIs).
+- One settings page with a sidebar; theme switch (system / light / dark) shared by all pages.
+- Fixed clashes: ChatVault and Claude Exporter both answered the tab message `ping`, and both
+  defined `downloadFile()` in the same scope on claude.ai.
+- The two page scripts that wrap claude.ai's `fetch` now load in a fixed order.
+- New icon, privacy policy, credits and license files.

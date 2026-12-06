@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Settings · AI Chat Toolkit</title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="settings.css">
+  <script src="/shared/theme.js"></script>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <img src="/icons/icon48.png" width="28" height="28" alt="">
+      <div>
+        <div class="name">AI Chat Toolkit</div>
+        <div class="ver" id="ver"></div>
+      </div>
+    </div>
+    <nav id="nav">
+      <a href="#general">General</a>
+      <a href="#export">Claude export</a>
+      <a href="#tree">Branch tree</a>
+      <a href="#usage">Usage counter</a>
+      <a href="#other">Other AIs</a>
+      <a href="#privacy">Privacy &amp; permissions</a>
+      <a href="#credits">Credits &amp; licenses</a>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="general" class="sec">
+      <h1>General</h1>
+      <div class="card">
+        <h2>Theme</h2>
+        <p class="hint">Applies to the popup, this page, the chat browser and the vault. The panels drawn on claude.ai follow claude.ai's own theme.</p>
+        <div class="seg" id="themeSeg" role="radiogroup">
+          <button data-v="auto">Follow system</button>
+          <button data-v="light">Light</button>
+          <button data-v="dark">Dark</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Pages</h2>
+        <div class="btns">
+          <button class="btn" data-open="features/export/browse.html">Browse all Claude chats</button>
+          <button class="btn" data-open="features/tree/vault/vault.html">Open document vault</button>
+          <button class="btn" data-url="chrome://extensions/shortcuts">Keyboard shortcuts</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What's inside</h2>
+        <table class="grid">
+          <tr><th>Feature</th><th>Works on</th><th>Where to find it</th></tr>
+          <tr><td>Claude export</td><td>claude.ai</td><td>Popup, Claude export tab; Browse page</td></tr>
+          <tr><td>Branch tree + vault</td><td>claude.ai</td><td>Alt+B on a chat; popup, Branch tree tab</td></tr>
+          <tr><td>Usage counter</td><td>claude.ai</td><td>Bars under the message box; popup, Usage tab</td></tr>
+          <tr><td>Export shortcut</td><td>Every supported AI</td><td>Alt+Shift+E exports the open chat</td></tr>
+          <tr><td>Other AIs export</td><td>ChatGPT, Gemini, Grok, Perplexity, Claude</td><td>Popup, Other AIs tab</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="export" class="sec frame-sec"><h1>Claude export</h1><iframe data-src="/features/export/options.html" title="Claude export settings"></iframe></section>
+    <section id="tree" class="sec frame-sec"><h1>Branch tree</h1><iframe data-src="/features/tree/options/options.html" title="Branch tree settings"></iframe></section>
+    <section id="usage" class="sec frame-sec narrow"><h1>Usage counter</h1><iframe data-src="/features/counter/popup/popup.html" title="Usage counter settings"></iframe></section>
+    <section id="other" class="sec frame-sec narrow">
+      <h1>Other AIs</h1>
+      <p class="hint">ChatVault's options (formats, zip, download subfolder under the gear icon) are kept with each export. Open a chat on a supported site and use the popup's Other AIs tab.</p>
+      <iframe data-src="/features/multisite/popup.html" title="Other AIs export"></iframe>
+    </section>
+
+    <section id="privacy" class="sec">
+      <h1>Privacy &amp; permissions</h1>
+      <div class="card">
+        <p><strong>Nothing leaves your browser.</strong> The toolkit has no server, no analytics and no tracking. It talks only to the AI sites you already use, with your own login, and saves files to your Downloads folder.</p>
+        <p class="hint">The full policy is in PRIVACY.md in the extension folder.</p>
+      </div>
+      <div class="card">
+        <h2>Why each permission is needed</h2>
+        <table class="grid" id="permTable"></table>
+      </div>
+    </section>
+
+    <section id="credits" class="sec">
+      <h1>Credits &amp; licenses</h1>
+      <div class="card">
+        <p class="hint">AI Chat Toolkit combines these projects. License texts are in the LICENSES folder.</p>
+        <table class="grid">
+          <tr><th>Part</th><th>Author</th><th>License</th></tr>
+          <tr><td>Claude Exporter (base of Claude export)</td><td>agoramachina, forked from socketteer's Claude Conversation Exporter; changes by Architect-Of-Infinity</td><td>MIT</td></tr>
+          <tr><td>Claude Branch Tree</td><td>Architect-Of-Infinity</td><td>MIT</td></tr>
+          <tr><td>Claude Counter</td><td>Claude Counter contributors</td><td>MIT</td></tr>
+          <tr><td>gpt-tokenizer (o200k_base)</td><td>Bazyli Brzoska</td><td>MIT</td></tr>
+          <tr><td>ChatVault Exporter</td><td>ChatVault Exporter contributors (Nathan Spear)</td><td>MIT</td></tr>
+          <tr><td>JSZip 3.10.1</td><td>Stuart Knightley and contributors</td><td>MIT (dual MIT/GPLv3)</td></tr>
+          <tr><td>Fraunces, IBM Plex fonts</td><td>The Fraunces Project Authors; IBM Corp.</td><td>SIL Open Font License 1.1</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="settings.js"></script>
+</body>
+</html>
