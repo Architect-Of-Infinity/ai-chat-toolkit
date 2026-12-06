@@ -87,7 +87,7 @@ tools/assemble.js     script that built features/ from the original extensions (
 
 ## Status and known limits
 
-- **Version 0.2.1, early release.** The merged extension works in Chrome; the new popup and the Alt+Shift+E shortcut are newer and still being tested.
+- **Version 0.2.2, early release.** The merged extension works in Chrome. The popup, exports, usage bars, branch jump and Alt+Shift+E pass automated tests against a simulated claude.ai; the ChatGPT, Gemini, Grok and Perplexity exporters have not been re-tested since the merge.
 - The Claude features use claude.ai's **internal web API**, which is not public and can change
   without notice. When Claude changes it, a feature can break until it is updated here.
 - The other-AI exporters read the page itself, so very long chats need the tab kept in front

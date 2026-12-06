@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Chat Toolkit",
   "short_name": "AI Toolkit",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Branch tree, token and usage counter, and full exporter for Claude, plus chat export for ChatGPT, Gemini, Grok and Perplexity.",
   "minimum_chrome_version": "111",
   "icons": {

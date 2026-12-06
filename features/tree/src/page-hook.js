@@ -116,6 +116,61 @@
     };
   }
 
+  // Newer format (December 2026, the same change Claude Counter 0.5.9 handles):
+  // the StreamTimeline reply is text SSE, with each Connect frame base64-encoded
+  // on its own "data:" line. Decode each frame, swap the id inside it with the
+  // frame rewriter above, and encode it back the same way (same alphabet and
+  // padding). Lines that aren't base64 frames pass through untouched.
+  function sseB64Rewriter(from, to) {
+    const fr = frameRewriter(from, to);
+    const dec = new TextDecoder();
+    let text = '';
+    const fromB64 = (s) => {
+      const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+      const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return u;
+    };
+    const toB64 = (u, urlSafe, pad) => {
+      let s = '';
+      for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+      let b = btoa(s);
+      if (urlSafe) b = b.replace(/\+/g, '-').replace(/\//g, '_');
+      if (!pad) b = b.replace(/=+$/, '');
+      return b;
+    };
+    async function line(l) {
+      if (!l.startsWith('data:')) return l;
+      const raw = l.slice(5).trim();
+      if (raw.length < 8 || !/^[A-Za-z0-9+/_-]+=*$/.test(raw)) return l;
+      let u;
+      try { u = fromB64(raw); } catch (_) { return l; }
+      if (u.length < 5 || u[0] > 3 || new DataView(u.buffer).getUint32(1) !== u.length - 5) return l;
+      const frames = (await fr.push(u)).concat(fr.flush());
+      let total = 0; for (const f of frames) total += f.length;
+      const out = new Uint8Array(total); let o = 0;
+      for (const f of frames) { out.set(f, o); o += f.length; }
+      const at = l.indexOf(raw, 5);
+      return l.slice(0, at) + toB64(out, /[-_]/.test(raw), /=$/.test(raw)) + l.slice(at + raw.length);
+    }
+    return {
+      async push(chunk) {
+        text += dec.decode(chunk, { stream: true });
+        const parts = text.split('\n');
+        text = parts.pop();
+        if (!parts.length) return null;
+        const out = [];
+        for (const p of parts) out.push(await line(p));
+        return enc.encode(out.join('\n') + '\n');
+      },
+      async flush() {
+        text += dec.decode();
+        const t = text; text = '';
+        return t ? enc.encode(await line(t)) : null;
+      },
+    };
+  }
+
   function markApplied() {
     if (html.getAttribute('data-cbt-jump') === 'applied') return;
     html.setAttribute('data-cbt-jump', 'applied');
@@ -162,6 +217,30 @@
           flush() { const c = carry; carry = new Uint8Array(0); return c; },
         };
       })();
+    } else if (/event-stream/.test(ctype)) {
+      // Labelled SSE: either real text SSE with base64 frames (newest format) or
+      // raw binary frames with an SSE label (0.5.8-era). Decide on the first bytes.
+      const sse = sseB64Rewriter(jump.from, jump.to);
+      const bin = byteRewriter(jump.from, jump.to);
+      let mode = null; // 'text' | 'binary'
+      const before = jump.hits;
+      const stream = res.body.pipeThrough(new TransformStream({
+        async transform(chunk, ctl) {
+          if (!mode && chunk.length) {
+            const c = chunk[0]; // text SSE starts with "data:", "event:", "id:", ":" or a newline
+            mode = (c === 0x64 || c === 0x65 || c === 0x69 || c === 0x3a || c === 0x0a || c === 0x0d) ? 'text' : 'binary';
+          }
+          const out = mode === 'text' ? await sse.push(chunk) : bin.push(chunk);
+          if (out && out.length) ctl.enqueue(out);
+          if (jump.hits > before) markApplied();
+        },
+        async flush(ctl) {
+          const c = mode === 'text' ? await sse.flush() : bin.flush();
+          if (c && c.length) ctl.enqueue(c);
+          if (jump.hits > before) markApplied();
+        },
+      }));
+      return new Response(stream, { status: res.status, statusText: res.statusText, headers: res.headers });
     } else {
       rw = byteRewriter(jump.from, jump.to);
     }

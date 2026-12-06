@@ -402,7 +402,10 @@ async function aictApplyLinkParams(select) {
   }
   if (dl !== 'project' && dl !== 'all') return;
   try {
-    const o = (await chrome.storage.local.get('hub:exportOpts'))['hub:exportOpts'];
+    // Same options as the popup's "Export options" (its defaults if never changed).
+    const o = self.AICT_EXPORT_OPTS
+      ? await self.AICT_EXPORT_OPTS.load()
+      : (await chrome.storage.local.get('hub:exportOpts'))['hub:exportOpts'];
     if (o) {
       const set = (id, v) => { const e = document.getElementById(id); if (!e) return; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; e.dispatchEvent(new Event('change')); };
       set('exportFormat', o.format); set('includeChats', o.includeChats); set('includeThinking', o.includeThinking);

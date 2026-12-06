@@ -297,10 +297,16 @@
     if (onClaude) (async () => {
       try {
         const counts = new Map();
+        // The chat list doesn't always carry project names, so look them up too.
+        const names = new Map();
+        try {
+          const pr = await send(tab.id, { action: 'loadProjects', orgId: await orgId() });
+          if (pr && pr.success && Array.isArray(pr.projects)) for (const x of pr.projects) if (x && x.uuid) names.set(x.uuid, x.name);
+        } catch (_) {}
         for (const c of await conversations()) {
           const p = c.project_uuid || (c.project && c.project.uuid);
           if (!p) continue;
-          const e = counts.get(p) || { name: (c.project && c.project.name) || 'Unnamed project', n: 0 };
+          const e = counts.get(p) || { name: (c.project && c.project.name) || names.get(p) || 'Unnamed project', n: 0 };
           e.n++; counts.set(p, e);
         }
         const opts = [...counts].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([p, e]) => el('option', { value: p }, `${e.name} (${e.n})`));

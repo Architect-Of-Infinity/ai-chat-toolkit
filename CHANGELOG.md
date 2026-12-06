@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2 (6 Dec 2026)
+- Branch Tree: "jump to branch" works again. claude.ai now sends the StreamTimeline reply as text SSE
+  with base64-encoded frames, so the id swap never matched and every jump reported "missed".
+  `page-hook.js` now decodes each `data:` frame, swaps the id and re-encodes it (same base64 style).
+  The older binary formats still work.
+- Popup: the project picker shows real project names (looked up from the projects list) instead of
+  "Unnamed project" when the chat list doesn't carry them.
+- Library page: "Download project" and "Download all" opened from the popup now use the popup's
+  export options, including its defaults (Markdown) when they were never changed. Before, they fell
+  back to JSON.
+
 ## 0.2.1 (6 Dec 2026)
 - Usage tracking: updated Claude Counter to 0.5.9 (`features/counter/src/injected/bridge.js`). claude.ai now sends the StreamTimeline reply as text SSE with base64-encoded protobuf frames; the counter decodes them again.
 
