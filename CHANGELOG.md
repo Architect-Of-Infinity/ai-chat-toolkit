@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 (22 Dec 2026)
+- Claude export now includes **tool steps**: every tool call (shell commands, web searches, file
+  views...) with its status line, and its result, in the order claude.ai shows them. Before, only
+  the final reply text was exported. Artifacts are still exported once, as before.
+- Thinking: the summary line is exported as the heading; blocks that kept only a summary are no
+  longer dropped.
+- "Thinking" is now **"Thinking and tool steps"** and is **on by default** (popup, library page,
+  shortcut). Options saved by an older version are switched on once.
+- Code fences grow when the content itself contains backticks, so tool output can't break the
+  Markdown.
+
 ## 0.2.2 (6 Dec 2026)
 - Branch Tree: "jump to branch" works again. claude.ai now sends the StreamTimeline reply as text SSE
   with base64-encoded frames, so the id swap never matched and every jump reported "missed".

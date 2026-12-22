@@ -231,7 +231,7 @@
       el('summary', {}, 'Export options'),
       el('div', { class: 'opt-grid' },
         box('includeMetadata', 'Title, date, model'),
-        box('includeThinking', 'Thinking blocks'),
+        box('includeThinking', 'Thinking and tool steps'),
         box('includeArtifacts', 'Artifacts in the chat'),
         box('extractArtifacts', 'Artifacts as files'),
         box('flattenArtifacts', 'Flat file names'),

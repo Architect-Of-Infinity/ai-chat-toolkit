@@ -30,6 +30,81 @@ function getCurrentBranch(data) {
   return branch;
 }
 
+// ============================================================================
+// Tool steps (AI Chat Toolkit 0.2.3)
+// claude.ai shows each tool call (bash, web search, file view...) and its
+// result inside the reply. Earlier versions skipped them; they are now
+// exported together with thinking when "Thinking and tool steps" is on.
+// Shapes handled defensively: tool_use {name, input, message?}, tool_result
+// {name?, content: string | [{type:'text',text} | {type:'knowledge',title,url} | ...], is_error?}.
+// ============================================================================
+const AICT_ARTIFACT_TOOLS = ['artifacts', 'create_file'];
+
+function aictToolResultText(block) {
+  const c = block.content;
+  if (typeof c === 'string') return c;
+  if (!Array.isArray(c)) return c == null ? '' : JSON.stringify(c, null, 2);
+  const out = [];
+  for (const part of c) {
+    if (!part) continue;
+    if (typeof part === 'string') out.push(part);
+    else if (part.type === 'text' && part.text != null) out.push(part.text);
+    else if (part.type === 'knowledge' || part.url) out.push(`- ${part.title || part.url || 'result'}${part.url ? ` (${part.url})` : ''}`);
+    else if (part.type === 'image') out.push('[image]');
+    else out.push(JSON.stringify(part, null, 2));
+  }
+  return out.join('\n');
+}
+
+function aictToolInputText(block) {
+  const i = block.input;
+  if (i == null) return { lang: '', body: '' };
+  if (typeof i === 'string') return { lang: '', body: i };
+  if (typeof i.command === 'string') return { lang: 'bash', body: i.command };
+  if (typeof i.code === 'string') return { lang: i.language || '', body: i.code };
+  if (typeof i.query === 'string' && Object.keys(i).length <= 2) return { lang: '', body: i.query };
+  return { lang: 'json', body: JSON.stringify(i, null, 2) };
+}
+
+// A fence longer than any run of backticks inside s, so code never breaks out.
+function aictFence(s) {
+  const runs = String(s).match(/`+/g) || [];
+  const n = Math.max(4, ...runs.map(r => r.length + 1));
+  return '`'.repeat(n);
+}
+
+// style: 'markdown' | 'text'. Returns '' for blocks that aren't tool steps
+// (or that are artifacts, which are exported separately when includeArtifacts is on).
+function renderToolStep(block, style, includeArtifacts) {
+  if (!block || (block.type !== 'tool_use' && block.type !== 'tool_result')) return '';
+  if (includeArtifacts && AICT_ARTIFACT_TOOLS.includes(block.name)) return '';
+  if (block.type === 'tool_use') {
+    const { lang, body } = aictToolInputText(block);
+    const note = block.message || (block.input && block.input.description) || '';
+    if (style === 'text') {
+      let t = `[Tool: ${block.name || 'tool'}]${note ? ' ' + note : ''}\n`;
+      if (body) t += body + '\n';
+      return t + '\n';
+    }
+    let m = `#### Tool: ${block.name || 'tool'}\n`;
+    if (note) m += `_${String(note).replace(/\n+/g, ' ')}_\n`;
+    if (body) { const f = aictFence(body); m += `${f}${lang}\n${body}\n${f}\n`; }
+    return m + '\n';
+  }
+  const text = aictToolResultText(block);
+  const label = block.is_error ? 'Result (error)' : 'Result';
+  if (style === 'text') return `[${label}]\n${text}\n[End Result]\n\n`;
+  if (!text.trim()) return `#### ${label}\n_(empty)_\n\n`;
+  const f = aictFence(text);
+  return `#### ${label}\n${f}\n${text}\n${f}\n\n`;
+}
+
+function aictThinkingSummary(content) {
+  return content.summaries && content.summaries.length > 0
+    ? (content.summaries[content.summaries.length - 1].summary || '')
+    : '';
+}
+
 // Convert to markdown format
 function convertToMarkdown(data, includeMetadata, conversationId = null, includeArtifacts = true, includeThinking = true) {
   console.log('🔧 convertToMarkdown - conversationId:', conversationId, 'includeArtifacts:', includeArtifacts, 'includeThinking:', includeThinking);
@@ -71,8 +146,18 @@ function convertToMarkdown(data, includeMetadata, conversationId = null, include
     if (message.content) {
       for (const content of message.content) {
         // Handle thinking blocks (extended thinking)
-        if (content.type === 'thinking' && content.thinking && includeThinking) {
-          markdown += `### Thinking\n\`\`\`\`\n${content.thinking}\n\`\`\`\`\n\n`;
+        if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
+          const sum = aictThinkingSummary(content);
+          if (content.thinking) {
+            const f = aictFence(content.thinking);
+            markdown += `### Thinking${sum ? ': ' + sum.replace(/\n+/g, ' ') : ''}\n${f}\n${content.thinking}\n${f}\n\n`;
+          } else {
+            markdown += `### Thinking\n_${sum.replace(/\n+/g, ' ')}_\n\n`; // only a summary was kept
+          }
+        }
+        // Tool calls and their results (bash, web search, ...) - exported with thinking
+        else if ((content.type === 'tool_use' || content.type === 'tool_result') && includeThinking) {
+          markdown += renderToolStep(content, 'markdown', includeArtifacts);
         }
         // Handle regular text content (skip tool_use, we handle artifacts separately)
         else if (content.type === 'text' && content.text) {
@@ -162,11 +247,13 @@ function convertToText(data, includeMetadata, includeArtifacts = true, includeTh
     if (message.content) {
       for (const content of message.content) {
         // Handle thinking blocks
-        if (content.type === 'thinking' && content.thinking && includeThinking) {
-          const summary = content.summaries && content.summaries.length > 0
-            ? content.summaries[content.summaries.length - 1].summary
-            : 'Thought process';
-          thinkingText += `[Thinking: ${summary}]\n${content.thinking}\n[End Thinking]\n\n`;
+        if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
+          const summary = aictThinkingSummary(content) || 'Thought process';
+          thinkingText += content.thinking ? `[Thinking: ${summary}]\n${content.thinking}\n[End Thinking]\n\n` : `[Thinking: ${summary}]\n\n`;
+        }
+        // Tool calls and their results - exported with thinking
+        else if ((content.type === 'tool_use' || content.type === 'tool_result') && includeThinking) {
+          thinkingText += renderToolStep(content, 'text', includeArtifacts);
         }
         // Only include text content, skip tool_use
         else if (content.type === 'text' && content.text) {
