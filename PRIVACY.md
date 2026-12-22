@@ -1,6 +1,6 @@
 # Privacy policy and permissions
 
-_Last updated: 6 December 2026 · applies to AI Chat Toolkit 0.2.3_
+_Last updated: 6 December 2026 · applies to AI Chat Toolkit 0.2.4_
 
 ## Short version
 

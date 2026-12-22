@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4 (22 Dec 2026)
+- Thinking and tool steps now show **how long each step took**, when the chat data carries start and
+  stop times for it (e.g. "Thinking: Checking the log _(4.3 s)_", "Tool: bash_tool _(1 min 35 s)_").
+- **Hidden thinking is marked** instead of silently missing: "Redacted" where part of the reasoning
+  was hidden for safety (sent encrypted, with no text), "Omitted" where a thinking step has no text
+  or summary at all. The full reasoning itself is encrypted by Anthropic and can't be exported.
+
 ## 0.2.3 (22 Dec 2026)
 - Claude export now includes **tool steps**: every tool call (shell commands, web searches, file
   views...) with its status line, and its result, in the order claude.ai shows them. Before, only

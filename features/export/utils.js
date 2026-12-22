@@ -82,11 +82,13 @@ function renderToolStep(block, style, includeArtifacts) {
     const { lang, body } = aictToolInputText(block);
     const note = block.message || (block.input && block.input.description) || '';
     if (style === 'text') {
-      let t = `[Tool: ${block.name || 'tool'}]${note ? ' ' + note : ''}\n`;
+      const tk = aictDuration(block);
+      let t = `[Tool: ${block.name || 'tool'}${tk ? ', ' + tk : ''}]${note ? ' ' + note : ''}\n`;
       if (body) t += body + '\n';
       return t + '\n';
     }
-    let m = `#### Tool: ${block.name || 'tool'}\n`;
+    const took = aictDuration(block);
+    let m = `#### Tool: ${block.name || 'tool'}${took ? ` _(${took})_` : ''}\n`;
     if (note) m += `_${String(note).replace(/\n+/g, ' ')}_\n`;
     if (body) { const f = aictFence(body); m += `${f}${lang}\n${body}\n${f}\n`; }
     return m + '\n';
@@ -97,6 +99,31 @@ function renderToolStep(block, style, includeArtifacts) {
   if (!text.trim()) return `#### ${label}\n_(empty)_\n\n`;
   const f = aictFence(text);
   return `#### ${label}\n${f}\n${text}\n${f}\n\n`;
+}
+
+// How long a thinking or tool step took, from the block's own timestamps
+// (claude.ai sends start_timestamp / stop_timestamp on content blocks; other
+// spellings are accepted too). Returns '' when they're missing or nonsense.
+function aictDuration(block) {
+  if (!block) return '';
+  const a = Date.parse(block.start_timestamp || block.started_at || block.start_time || '');
+  const b = Date.parse(block.stop_timestamp || block.stopped_at || block.end_timestamp || block.end_time || '');
+  if (!isFinite(a) || !isFinite(b) || b < a) return '';
+  const sec = (b - a) / 1000;
+  if (sec > 6 * 3600) return '';
+  if (sec < 60) return `${sec < 10 ? sec.toFixed(1) : Math.round(sec)} s`;
+  const m = Math.floor(sec / 60), r = Math.round(sec - m * 60);
+  return `${m} min ${r} s`;
+}
+
+// Thinking that exists but has no readable text: redacted for safety
+// (redacted_thinking: encrypted, no text) or omitted (thinking block with
+// neither text nor summary). Returns the marker text or ''.
+function aictHiddenThinking(block) {
+  if (!block) return '';
+  if (block.type === 'redacted_thinking') return 'Redacted: part of the reasoning was hidden for safety (encrypted, no text sent)';
+  if (block.type === 'thinking' && !block.thinking && !aictThinkingSummary(block)) return 'Omitted: thinking happened here, but no text or summary was sent';
+  return '';
 }
 
 function aictThinkingSummary(content) {
@@ -146,13 +173,19 @@ function convertToMarkdown(data, includeMetadata, conversationId = null, include
     if (message.content) {
       for (const content of message.content) {
         // Handle thinking blocks (extended thinking)
-        if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
+        if (includeThinking && aictHiddenThinking(content)) {
+          const took = aictDuration(content);
+          markdown += `### Thinking${took ? ` _(${took})_` : ''}\n> ${aictHiddenThinking(content)}\n\n`;
+        }
+        else if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
           const sum = aictThinkingSummary(content);
+          const took = aictDuration(content);
+          const tk = took ? ` _(${took})_` : '';
           if (content.thinking) {
             const f = aictFence(content.thinking);
-            markdown += `### Thinking${sum ? ': ' + sum.replace(/\n+/g, ' ') : ''}\n${f}\n${content.thinking}\n${f}\n\n`;
+            markdown += `### Thinking${sum ? ': ' + sum.replace(/\n+/g, ' ') : ''}${tk}\n${f}\n${content.thinking}\n${f}\n\n`;
           } else {
-            markdown += `### Thinking\n_${sum.replace(/\n+/g, ' ')}_\n\n`; // only a summary was kept
+            markdown += `### Thinking${tk}\n_${sum.replace(/\n+/g, ' ')}_\n\n`; // only a summary was kept
           }
         }
         // Tool calls and their results (bash, web search, ...) - exported with thinking
@@ -247,9 +280,15 @@ function convertToText(data, includeMetadata, includeArtifacts = true, includeTh
     if (message.content) {
       for (const content of message.content) {
         // Handle thinking blocks
-        if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
+        if (includeThinking && aictHiddenThinking(content)) {
+          const took = aictDuration(content);
+          thinkingText += `[Thinking${took ? ', ' + took : ''}: ${aictHiddenThinking(content)}]\n\n`;
+        }
+        else if (content.type === 'thinking' && (content.thinking || aictThinkingSummary(content)) && includeThinking) {
           const summary = aictThinkingSummary(content) || 'Thought process';
-          thinkingText += content.thinking ? `[Thinking: ${summary}]\n${content.thinking}\n[End Thinking]\n\n` : `[Thinking: ${summary}]\n\n`;
+          const took = aictDuration(content);
+          const head = `[Thinking${took ? ', ' + took : ''}: ${summary}]`;
+          thinkingText += content.thinking ? `${head}\n${content.thinking}\n[End Thinking]\n\n` : `${head}\n\n`;
         }
         // Tool calls and their results - exported with thinking
         else if ((content.type === 'tool_use' || content.type === 'tool_result') && includeThinking) {
